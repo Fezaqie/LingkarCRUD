@@ -46,3 +46,29 @@ a.btn { display: inline-block; }
 .comment-form input { flex: 1; }
 .time-link { color: inherit; }
 .time-link:hover { text-decoration: underline; }
+
+/* ===== ikon minimalis (tanpa border) ===== */
+.actions { display: flex; align-items: center; gap: 4px; margin-left: -6px; }
+.icon-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px; border-radius: 8px; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.icon-btn:hover { color: var(--pri); }
+.icon-btn.on { color: var(--pri); }
+.icon-btn.like:hover { color: #e0245e; }
+.icon-btn.like.on { color: #e0245e; }
+.icon-btn:active svg { transform: scale(.88); }
+.icon-btn svg { transition: transform .12s; }
+.push-right { margin-left: auto; }
+
+/* ===== tombol ikuti ===== */
+.follow-btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 13px; font-weight: 600; background: var(--pri); color: #fff; border: 0; padding: 5px 12px 5px 9px; border-radius: 999px; cursor: pointer; }
+.follow-btn:hover { filter: brightness(1.08); }
+.follow-btn.on { background: #eceefb; color: var(--pri); padding-left: 9px; }
+
+/* ===== tab profil + daftar orang ===== */
+.tabs { display: flex; justify-content: space-around; background: var(--card); border-radius: 12px; box-shadow: 0 1px 3px #0001; padding: 4px; }
+.tab { flex: 1; background: none; border: 0; font: inherit; font-size: 14px; color: var(--mut); padding: 9px 4px; border-radius: 9px; cursor: pointer; }
+.tab b { color: var(--ink); }
+.tab.on { background: #eceefb; color: var(--pri); font-weight: 600; }
+.people { gap: 0; padding: 4px 16px; }
+.person { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.person + .person { border-top: 1px solid var(--line); }
+.grow { flex: 1; min-width: 0; }

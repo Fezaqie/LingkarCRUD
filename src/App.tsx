@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { FollowProvider } from './context/FollowContext'
 import { GuestOnly, Layout, RequireAuth } from './components/Guards'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -13,6 +14,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <FollowProvider>
         <Routes>
           <Route element={<GuestOnly />}>
             <Route path="/login" element={<Login />} />
@@ -29,6 +31,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </FollowProvider>
       </AuthProvider>
     </BrowserRouter>
   )

@@ -1,20 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { supabase, POST_SELECT, type PostRow, type Profile } from '../lib/supabase'
+import {
+  supabase, POST_SELECT, fetchFollowers, fetchFollowing, fetchFollowCounts,
+  type PostRow, type Profile, type PersonLite,
+} from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { useFollow } from '../context/FollowContext'
 import Avatar from '../components/Avatar'
 import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
+import FollowButton from '../components/FollowButton'
+import PeopleList from '../components/PeopleList'
+
+type Tab = 'posts' | 'followers' | 'following'
 
 // Halaman PUBLIK /u/:username = profil orang lain (informasi + postingannya)
 export default function UserProfile() {
   const { username = '' } = useParams() // :username diambil dari alamat
   const { user } = useAuth()
+  const { followerIds, followingIds, version } = useFollow()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [posts, setPosts] = useState<PostRow[]>([])
   const [status, setStatus] = useState<'loading' | 'ok' | 'missing'>('loading')
   const [err, setErr] = useState('')
   const [prompt, setPrompt] = useState('')
+  const [tab, setTab] = useState<Tab>('posts')
+  const [counts, setCounts] = useState({ followers: 0, following: 0 })
+  const [people, setPeople] = useState<PersonLite[]>([])
 
   const load = useCallback(async () => {
     const { data: p } = await supabase.from('profiles').select('*').eq('username', username.toLowerCase()).maybeSingle()
@@ -32,8 +44,25 @@ export default function UserProfile() {
 
   useEffect(() => {
     setStatus('loading')
+    setTab('posts') // pindah ke profil orang lain -> mulai dari tab Postingan
     load()
   }, [load])
+
+  // angka pengikut / mengikuti; dihitung ulang tiap ada follow/unfollow (version berubah)
+  useEffect(() => {
+    if (!profile) return
+    fetchFollowCounts(profile.id).then(setCounts)
+  }, [profile?.id, version])
+
+  // isi daftar pengikut / mengikuti, hanya saat tab-nya dibuka
+  useEffect(() => {
+    if (!profile || tab === 'posts') return
+    const ambil = tab === 'followers' ? fetchFollowers : fetchFollowing
+    ambil(profile.id).then(({ data, error }) => {
+      if (error) return setErr(error.message)
+      setPeople(data.map((r) => r.profiles).filter((p): p is PersonLite => p !== null))
+    })
+  }, [tab, profile?.id, version])
 
   if (status === 'loading') return <p className="center muted">Memuat profil...</p>
   if (status === 'missing' || !profile)
@@ -56,19 +85,48 @@ export default function UserProfile() {
             <h1>{name}</h1>
             <div className="muted small">@{profile.username}</div>
             <div className="muted small">
-              {posts.length} postingan · bergabung {new Date(profile.created_at).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+              bergabung {new Date(profile.created_at).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
             </div>
+            {!mine && followerIds.has(profile.id) && (
+              <div className="muted small">{followingIds.has(profile.id) ? 'Saling mengikuti' : 'Mengikuti kamu'}</div>
+            )}
+          </div>
+          <div className="push-right">
+            <FollowButton targetId={profile.id} onNeedLogin={setPrompt} onError={setErr} />
           </div>
         </div>
         {profile.bio && <p className="content">{profile.bio}</p>}
         {mine && <div><Link className="btn ghost" to="/profile">Ubah profil</Link></div>}
       </section>
 
+      <div className="tabs">
+        <button className={tab === 'posts' ? 'tab on' : 'tab'} onClick={() => setTab('posts')}>
+          <b>{posts.length}</b> Postingan
+        </button>
+        <button className={tab === 'followers' ? 'tab on' : 'tab'} onClick={() => setTab('followers')}>
+          <b>{counts.followers}</b> Pengikut
+        </button>
+        <button className={tab === 'following' ? 'tab on' : 'tab'} onClick={() => setTab('following')}>
+          <b>{counts.following}</b> Mengikuti
+        </button>
+      </div>
+
       {err && <p className="err">{err}</p>}
-      {posts.length === 0 && <p className="center muted">Belum ada postingan.</p>}
-      {posts.map((p) => (
-        <PostCard key={p.id} post={p} meId={user?.id ?? null} onChanged={load} onError={setErr} onNeedLogin={setPrompt} />
-      ))}
+
+      {tab === 'posts' && (
+        <>
+          {posts.length === 0 && <p className="center muted">Belum ada postingan.</p>}
+          {posts.map((p) => (
+            <PostCard key={p.id} post={p} meId={user?.id ?? null} onChanged={load} onError={setErr} onNeedLogin={setPrompt} />
+          ))}
+        </>
+      )}
+      {tab === 'followers' && (
+        <PeopleList people={people} empty="Belum ada pengikut." onNeedLogin={setPrompt} onError={setErr} />
+      )}
+      {tab === 'following' && (
+        <PeopleList people={people} empty="Belum mengikuti siapa pun." onNeedLogin={setPrompt} onError={setErr} />
+      )}
 
       {prompt && <LoginPrompt action={prompt} onClose={() => setPrompt('')} />}
     </>

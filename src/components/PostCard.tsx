@@ -5,6 +5,8 @@ import { isHttpUrl, timeAgo } from '../lib/format'
 import Avatar from './Avatar'
 import CommentSection from './CommentSection'
 import ExpandableText from './ExpandableText'
+import FollowButton from './FollowButton'
+import { CommentIcon, HeartIcon, ShareIcon } from './Icons'
 
 type Props = {
   post: PostRow
@@ -92,6 +94,11 @@ export default function PostCard({ post, meId, onChanged, onError, onNeedLogin, 
             {post.updated_at !== post.created_at && ' · diedit'}
           </div>
         </div>
+        {post.profiles && (
+          <div className="push-right">
+            <FollowButton targetId={post.user_id} onNeedLogin={onNeedLogin} onError={onError} />
+          </div>
+        )}
       </header>
 
       {editing ? (
@@ -118,19 +125,24 @@ export default function PostCard({ post, meId, onChanged, onError, onNeedLogin, 
 
       {post.image_url && !editing && <PostImage url={post.image_url} />}
 
-      <footer className="row">
-        <button className={liked ? 'btn like on' : 'btn like'} onClick={toggleLike}>
-          {liked ? '♥' : '♡'} {post.likes.length}
+      <footer className="actions">
+        <button className={liked ? 'icon-btn like on' : 'icon-btn like'} onClick={toggleLike} aria-label="Suka">
+          <HeartIcon filled={liked} />
+          <span>{post.likes.length}</span>
         </button>
-        <button className={showComments ? 'btn like on' : 'btn like'} onClick={() => setShowComments(!showComments)}>
-          💬 {commentCount}
+        <button className={showComments ? 'icon-btn on' : 'icon-btn'} onClick={() => setShowComments(!showComments)} aria-label="Komentar">
+          <CommentIcon />
+          <span>{commentCount}</span>
         </button>
-        <button className="btn ghost" onClick={copyLink}>{copied ? 'Tersalin ✓' : '🔗 Salin link'}</button>
+        <button className="icon-btn" onClick={copyLink} aria-label="Bagikan (salin link)">
+          <ShareIcon />
+          {copied && <span className="small">Link tersalin</span>}
+        </button>
         {mine && !editing && (
-          <>
-            <button className="btn ghost" onClick={startEdit}>Edit</button>
-            <button className="btn ghost danger" onClick={remove}>Hapus</button>
-          </>
+          <div className="push-right row">
+            <button className="link-btn" onClick={startEdit}>Edit</button>
+            <button className="link-btn danger" onClick={remove}>Hapus</button>
+          </div>
         )}
       </footer>
 

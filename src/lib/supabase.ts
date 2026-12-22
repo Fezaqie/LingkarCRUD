@@ -48,3 +48,53 @@ export async function fetchFullContent(id: number): Promise<string | null> {
   const { data, error } = await supabase.from('posts').select('content').eq('id', id).single()
   return error ? null : data.content
 }
+
+// ================= FOLLOW =================
+// 1 baris tabel follows = "follower_id mengikuti following_id"
+export type FollowRow = {
+  follower_id: string
+  following_id: string
+  created_at: string
+}
+
+// data singkat satu orang (dipakai di daftar pengikut / mengikuti)
+export type PersonLite = { id: string; username: string; full_name: string | null; avatar_url: string | null }
+
+// satu baris daftar. `profiles` = ORANG di seberang:
+//  - di daftar PENGIKUT milik X, profiles = si pengikut
+//  - di daftar MENGIKUTI milik X, profiles = orang yang diikuti X
+export type FollowerRow = { created_at: string; profiles: PersonLite | null }
+export type FollowingRow = { created_at: string; profiles: PersonLite | null }
+
+// follows punya DUA kunci ke profiles, jadi wajib pilih jalurnya lewat nama foreign key
+export const FOLLOWERS_SELECT = 'created_at, profiles!follows_follower_id_fkey(id, username, full_name, avatar_url)'
+export const FOLLOWING_SELECT = 'created_at, profiles!follows_following_id_fkey(id, username, full_name, avatar_url)'
+
+// siapa saja yang mengikuti userId (pengikut)
+export async function fetchFollowers(userId: string) {
+  const { data, error } = await supabase
+    .from('follows')
+    .select(FOLLOWERS_SELECT)
+    .eq('following_id', userId)
+    .order('created_at', { ascending: false })
+  return { data: (data ?? []) as unknown as FollowerRow[], error }
+}
+
+// siapa saja yang diikuti userId (mengikuti)
+export async function fetchFollowing(userId: string) {
+  const { data, error } = await supabase
+    .from('follows')
+    .select(FOLLOWING_SELECT)
+    .eq('follower_id', userId)
+    .order('created_at', { ascending: false })
+  return { data: (data ?? []) as unknown as FollowingRow[], error }
+}
+
+// jumlah saja (head: true = jangan kirim isinya, cukup hitung)
+export async function fetchFollowCounts(userId: string) {
+  const [a, b] = await Promise.all([
+    supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', userId),
+    supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', userId),
+  ])
+  return { followers: a.count ?? 0, following: b.count ?? 0 }
+}
