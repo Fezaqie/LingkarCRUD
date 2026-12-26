@@ -4,6 +4,8 @@ import { supabase, POST_SELECT, type PostRow } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
+import { useMeta } from '../lib/useMeta'
+import { excerpt, DEFAULT_IMAGE } from '../lib/seo'
 
 // Halaman PUBLIK /post/:id = satu postingan saja, alamatnya bisa dibagikan
 export default function PostPage() {
@@ -28,6 +30,20 @@ export default function PostPage() {
     load()
   }, [load])
 
+  const who = post?.profiles?.full_name || post?.profiles?.username || 'Pengguna'
+  const teks = post?.content_preview ?? ''
+  useMeta(
+    post
+      ? {
+          title: teks ? `${who} di Lingkar: ${excerpt(teks, 60)}` : `Postingan ${who} di Lingkar`,
+          description: excerpt(teks, 155) || `Postingan dari @${post.profiles?.username ?? 'pengguna'} di Lingkar.`,
+          path: `/post/${post.id}`,
+          image: post.image_url && /^https?:\/\//i.test(post.image_url) ? post.image_url : DEFAULT_IMAGE,
+          type: 'article',
+        }
+      : { title: status === 'missing' ? 'Tidak ditemukan — Lingkar' : 'Memuat… — Lingkar', path: `/post/${id}`, noindex: status === 'missing' },
+  )
+
   if (status === 'loading') return <p className="center muted">Memuat postingan...</p>
   if (status === 'missing' || !post)
     return (
@@ -42,6 +58,7 @@ export default function PostPage() {
 
   return (
     <>
+      <h1 className="sr-only">{teks ? `${who}: ${excerpt(teks, 80)}` : `Postingan ${who}`}</h1>
       <div className="row between small">
         <Link to="/">← Beranda</Link>
         {author && (

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /verify
+Disallow: /profile
+Disallow: /api/
+
+Sitemap: https://lingkar-sosmed.vercel.app/sitemap.xml

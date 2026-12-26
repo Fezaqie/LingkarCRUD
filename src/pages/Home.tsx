@@ -5,10 +5,12 @@ import { useAuth } from '../context/AuthContext'
 import { isHttpUrl } from '../lib/format'
 import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
+import { useMeta } from '../lib/useMeta'
 
 // Halaman PUBLIK: tamu boleh lihat-lihat. Yang butuh akun cuma posting, like, dan komentar.
 export default function Home() {
   const { user, profile } = useAuth()
+  useMeta({ path: '/' }) // judul + deskripsi bawaan situs
   const [posts, setPosts] = useState<PostRow[]>([])
   const [text, setText] = useState('')
   const [imageUrl, setImageUrl] = useState('')
@@ -48,6 +50,7 @@ export default function Home() {
 
   return (
     <>
+      <h1 className="sr-only">Lingkar — beranda</h1>
       {user ? (
         <form className="card" onSubmit={create}>
           <textarea

@@ -123,7 +123,7 @@ export default function PostCard({ post, meId, onChanged, onError, onNeedLogin, 
         />
       ) : null}
 
-      {post.image_url && !editing && <PostImage url={post.image_url} />}
+      {post.image_url && !editing && <PostImage url={post.image_url} who={name} />}
 
       <footer className="actions">
         <button className={liked ? 'icon-btn like on' : 'icon-btn like'} onClick={toggleLike} aria-label="Suka">
@@ -154,7 +154,7 @@ export default function PostCard({ post, meId, onChanged, onError, onNeedLogin, 
 }
 
 // Gambar dari situs lain bisa hilang / diblokir, jadi siapkan tampilan cadangan
-function PostImage({ url }: { url: string }) {
+function PostImage({ url, who }: { url: string; who: string }) {
   const [failed, setFailed] = useState(false)
   if (failed)
     return (
@@ -166,7 +166,7 @@ function PostImage({ url }: { url: string }) {
     <img
       className="post-img"
       src={url}
-      alt="Lampiran postingan"
+      alt={`Gambar dari postingan ${who}`}
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

@@ -11,6 +11,8 @@ import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
 import FollowButton from '../components/FollowButton'
 import PeopleList from '../components/PeopleList'
+import { useMeta } from '../lib/useMeta'
+import { excerpt } from '../lib/seo'
 
 type Tab = 'posts' | 'followers' | 'following'
 
@@ -63,6 +65,19 @@ export default function UserProfile() {
       setPeople(data.map((r) => r.profiles).filter((p): p is PersonLite => p !== null))
     })
   }, [tab, profile?.id, version])
+
+  const nama = profile ? profile.full_name || profile.username : ''
+  useMeta(
+    profile
+      ? {
+          title: `${nama} (@${profile.username}) — Lingkar`,
+          description: excerpt(profile.bio ?? '', 155) || `Lihat profil dan postingan ${nama} di Lingkar.`,
+          path: `/u/${profile.username}`,
+          image: profile.avatar_url && /^https?:\/\//i.test(profile.avatar_url) ? profile.avatar_url : undefined,
+          type: 'profile',
+        }
+      : { title: status === 'missing' ? 'Tidak ditemukan — Lingkar' : 'Memuat… — Lingkar', path: `/u/${username}`, noindex: status === 'missing' },
+  )
 
   if (status === 'loading') return <p className="center muted">Memuat profil...</p>
   if (status === 'missing' || !profile)
