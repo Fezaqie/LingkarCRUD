@@ -15,6 +15,13 @@ export type Profile = {
   bio: string | null
   avatar_url: string | null
   created_at: string
+  // tautan sosial (supabase/profile-links.sql): username atau link lengkap
+  discord: string | null
+  github: string | null
+  instagram: string | null
+  youtube: string | null
+  tiktok: string | null
+  website: string | null
 }
 
 export type PostRow = {

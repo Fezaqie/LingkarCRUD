@@ -11,6 +11,7 @@ import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
 import FollowButton from '../components/FollowButton'
 import PeopleList from '../components/PeopleList'
+import SocialLinks from '../components/SocialLinks'
 import { useMeta } from '../lib/useMeta'
 import { excerpt } from '../lib/seo'
 
@@ -111,6 +112,7 @@ export default function UserProfile() {
           </div>
         </div>
         {profile.bio && <p className="content">{profile.bio}</p>}
+        <SocialLinks profile={profile} />
         {mine && <div><Link className="btn ghost" to="/profile">Ubah profil</Link></div>}
       </section>
 
