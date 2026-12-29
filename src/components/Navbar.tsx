@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import NotificationBell from './NotificationBell'
+import SettingsMenu from './SettingsMenu'
 
 // ikon navbar: garis tipis, warnanya ikut warna teks (currentColor), sama gayanya dengan Icons.tsx
 const navSvg = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
@@ -45,7 +45,7 @@ export default function Navbar() {
             <NavLink to="/" end className="notif-bell" aria-label="Beranda" title="Beranda"><HomeIcon /></NavLink>
             <NotificationBell />
             <NavLink to="/profile" className="notif-bell" aria-label={`Profil @${profile?.username ?? ''}`} title={`@${profile?.username ?? 'profil'}`}><UserIcon /></NavLink>
-            <button className="btn ghost" onClick={() => supabase.auth.signOut()}>Keluar</button>
+            <SettingsMenu />
           </>
         ) : (
           <>

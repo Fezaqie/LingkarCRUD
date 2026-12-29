@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import '../notifications.css'
+import '../Notifications.css'
 
 // Lonceng di navbar + angka notifikasi yang belum dibaca.
 // Cara kerja: hitung sekali di awal, lalu diperbarui lewat Realtime. Cadangannya (kalau Realtime belum

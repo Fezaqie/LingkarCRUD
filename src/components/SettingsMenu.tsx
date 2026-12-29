@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { FiSettings } from 'react-icons/fi'
+import { supabase } from '../lib/supabase'
+import '../settingsmenu.css'
+
+// Tombol gerigi di navbar. Klik -> menu: Edit profil, Ganti password, Keluar.
+// Menu menutup kalau klik di luar, tekan Esc, atau pilih salah satu isinya.
+export default function SettingsMenu() {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="gear-wrap" ref={box}>
+      {/* kelas "notif-bell" sengaja dipakai juga di sini: tampilan dan hover-nya sama dengan ikon lain */}
+      <button
+        type="button"
+        className="notif-bell gear-btn"
+        aria-label="Pengaturan"
+        title="Pengaturan"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <FiSettings size={22} strokeWidth={1.7} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="gear-menu" role="menu">
+          <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}>Edit profil</Link>
+          <Link to="/password" role="menuitem" onClick={() => setOpen(false)}>Ganti password</Link>
+          <div className="gear-sep" role="separator" />
+          <button
+            type="button"
+            role="menuitem"
+            className="gear-out"
+            onClick={async () => {
+              setOpen(false)
+              await supabase.auth.signOut()
+            }}
+          >
+            Keluar
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

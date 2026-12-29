@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext'
 import { timeAgo } from '../lib/format'
 import { useMeta } from '../lib/useMeta'
 import Avatar from '../components/Avatar'
-import '../notifications.css'
+import '../Notifications.css'
 
 type Row = {
   id: number
