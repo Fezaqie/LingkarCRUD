@@ -24,6 +24,7 @@
 - Profil publik `/u/:username` dan link postingan `/post/:id` yang bisa dibagikan
 - **Follow / unfollow** (tombol + Ikuti), daftar pengikut dan mengikuti di profil, penanda "saling mengikuti"
 - Ikon minimalis (suka, komentar, bagikan) tanpa border
+- **Pencarian** di navbar: kata/kalimat di postingan, `@nama` untuk orang, `#tag` untuk topik. `#tag` di teks postingan otomatis jadi link
 - **SEO:** judul + deskripsi per halaman, pratinjau link (WhatsApp/Telegram/Google), `robots.txt`, `sitemap.xml` otomatis
 
 ## 1. Jalankan lokal
@@ -63,6 +64,7 @@ Buka `http://localhost:5173`.
 | 4 | `raise-post-limit.sql` | batas postingan 500 → 20.000 karakter |
 | 5 | `post-preview.sql` | kolom virtual `content_preview` agar feed ringan |
 | 6 | `follows.sql` | tabel follower / following |
+| 7 | `search.sql` | indeks pencarian + tabel `post_tags` (diisi otomatis dari #tag) |
 
 > Jangan jalankan `schema.sql` di database yang sudah berisi data.
 > Peringatan "destructive operations" di Supabase untuk file-file ini aman: klik **Run**.
@@ -95,9 +97,10 @@ Live: **https://lingkar-sosmed.vercel.app**
   - `PostCard.tsx` — kartu postingan (like, komentar, bagikan, edit, hapus, tombol ikuti)
   - `FollowButton.tsx`, `PeopleList.tsx`, `Icons.tsx` — tombol ikuti, daftar orang, ikon SVG
   - `CommentSection.tsx` — komentar di dalam kartu
-  - `ExpandableText.tsx` — teks panjang "Lihat selengkapnya"
-- `src/pages/` — Home, PostPage, UserProfile, Profile, Register, Verify (OTP), Login
+  - `ExpandableText.tsx` — teks panjang "Lihat selengkapnya" (+ #tag jadi link)
+- `src/lib/tags.ts` — pemecah teks jadi potongan biasa + #tag (aturannya sama dengan `search.sql`)
+- `src/pages/` — Home, PostPage, UserProfile, Search, Profile, Register, Verify (OTP), Login
 
 ## Rencana berikutnya
-Chat pribadi, notifikasi, pencarian, balas komentar, logo dan tema baru
+Feed acak berbobot waktu, chat pribadi, notifikasi, balas komentar, logo dan tema baru
 (yang lama tetap ada sebagai *legacy*), ikon tautan sosmed di profil + pengaturan, musik di kartu postingan (beta).

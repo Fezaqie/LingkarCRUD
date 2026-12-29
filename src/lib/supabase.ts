@@ -98,3 +98,69 @@ export async function fetchFollowCounts(userId: string) {
   ])
   return { followers: a.count ?? 0, following: b.count ?? 0 }
 }
+
+// ================= PENCARIAN =================
+// Hasil membaca kotak cari: "#belajar" = tag, "@dina" = orang, selain itu = kata/kalimat.
+export type SearchQuery =
+  | { kind: 'empty' } // kotak kosong
+  | { kind: 'short' } // teks terlalu pendek (minimal 2 huruf)
+  | { kind: 'text' | 'user' | 'tag'; term: string }
+
+export function parseQuery(input: string): SearchQuery {
+  const raw = input.trim().slice(0, 100)
+  if (!raw) return { kind: 'empty' }
+  if (raw.startsWith('#')) {
+    const term = raw.slice(1).toLowerCase().replace(/[^\p{L}\p{N}_]/gu, '')
+    return term ? { kind: 'tag', term } : { kind: 'empty' }
+  }
+  if (raw.startsWith('@')) {
+    const term = raw.slice(1).trim().toLowerCase()
+    return term ? { kind: 'user', term } : { kind: 'empty' }
+  }
+  return Array.from(raw).length < 2 ? { kind: 'short' } : { kind: 'text', term: raw }
+}
+
+// % dan _ adalah karakter "bebas" di ilike; di-escape supaya dicari apa adanya
+const esc = (s: string) => s.replace(/[\\%_]/g, (c) => '\\' + c)
+const LIMIT = 30
+
+export type TagCount = { tag: string; count: number }
+
+function must<T>(r: { data: T | null; error: { message: string } | null }): T {
+  if (r.error) throw new Error(r.error.message)
+  return r.data as T
+}
+
+// postingan yang MEMUAT kata/kalimat itu (terbaru dulu)
+export async function searchPosts(term: string): Promise<PostRow[]> {
+  const r = await supabase.from('posts').select(POST_SELECT).ilike('content', `%${esc(term)}%`).order('created_at', { ascending: false }).limit(LIMIT)
+  return must(r) as unknown as PostRow[]
+}
+
+// postingan ber-#tag tertentu. "!inner" = buang postingan yang tidak punya tag itu.
+export async function searchPostsByTag(tag: string): Promise<PostRow[]> {
+  const r = await supabase.from('posts').select(`${POST_SELECT}, post_tags!inner(tag)`).eq('post_tags.tag', tag).order('created_at', { ascending: false }).limit(LIMIT)
+  return must(r) as unknown as PostRow[]
+}
+
+// orang yang username ATAU nama lengkapnya memuat kata itu
+export async function searchPeople(term: string): Promise<PersonLite[]> {
+  const cols = 'id, username, full_name, avatar_url'
+  const pat = `%${esc(term)}%`
+  const [a, b] = await Promise.all([
+    supabase.from('profiles').select(cols).ilike('username', pat).limit(20),
+    supabase.from('profiles').select(cols).ilike('full_name', pat).limit(20),
+  ])
+  const seen = new Set<string>()
+  return [...must(a), ...must(b)].filter((p) => !seen.has(p.id) && seen.add(p.id)).slice(0, 20) as PersonLite[]
+}
+
+// tag yang DIAWALI kata itu, beserta jumlah postingannya (dihitung dari maksimal 300 baris)
+export async function searchTags(term: string): Promise<TagCount[]> {
+  const t = term.toLowerCase().replace(/[^\p{L}\p{N}_]/gu, '')
+  if (!t) return []
+  const rows = must(await supabase.from('post_tags').select('tag').ilike('tag', `${esc(t)}%`).limit(300)) as { tag: string }[]
+  const n = new Map<string, number>()
+  rows.forEach((r) => n.set(r.tag, (n.get(r.tag) ?? 0) + 1))
+  return [...n].map(([tag, count]) => ({ tag, count })).sort((x, y) => y.count - x.count || x.tag.localeCompare(y.tag)).slice(0, 20)
+}

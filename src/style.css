@@ -75,3 +75,17 @@ a.btn { display: inline-block; }
 
 /* teks untuk mesin pencari / pembaca layar, tidak terlihat di layar */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ===== pencarian + #tag ===== */
+.nav-search { flex: 1; max-width: 280px; margin: 0 12px; }
+.nav-search input { padding: 7px 14px; border-radius: 999px; font-size: 14px; background: #f0f2f5; border-color: transparent; }
+@media (max-width: 560px) {
+  .nav { flex-wrap: wrap; }
+  .nav-search { order: 3; flex: 1 1 100%; max-width: none; margin: 8px 0 0; }
+}
+.tag { color: var(--pri); font-weight: 500; }
+.tag:hover { text-decoration: underline; }
+.search-title { margin: 4px 2px; font-size: 18px; }
+.tag-list { display: flex; flex-wrap: wrap; flex-direction: row; gap: 8px; }
+.tag-chip { background: #eceefb; color: var(--pri); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 500; }
+.tag-chip span { color: var(--mut); font-weight: 400; margin-left: 4px; }

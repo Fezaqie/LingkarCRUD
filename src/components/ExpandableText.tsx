@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { splitTags } from '../lib/Tags'
 
 type Props = {
   text: string // teks yang sudah dimiliki (boleh baru potongan awal)
@@ -7,9 +9,26 @@ type Props = {
   limit?: number // karakter yang tampil di awal
   growth?: number // pengali tiap klik: 400 -> 800 -> 1600 -> 3200 ...
   maxLines?: number // baris maksimal di tampilan awal
+  linkTags?: boolean // true = #tag di teks jadi link ke pencarian (dipakai postingan, bukan komentar)
 }
 
-export default function ExpandableText({ text, totalLength, loadFull, limit = 400, growth = 2, maxLines = 10 }: Props) {
+// teks biasa, tapi #tag dijadikan link. cut = teks sengaja dipotong, jadi tag di ujung tidak di-link.
+function Tagged({ text, on, cut = false }: { text: string; on: boolean; cut?: boolean }) {
+  if (!on) return <>{text}</>
+  return (
+    <>
+      {splitTags(text, cut).map((p, i) =>
+        p.tag ? (
+          <Link key={i} className="tag" to={`/search?q=${encodeURIComponent('#' + p.tag)}`}>{p.text}</Link>
+        ) : (
+          p.text
+        ),
+      )}
+    </>
+  )
+}
+
+export default function ExpandableText({ text, totalLength, loadFull, limit = 400, growth = 2, maxLines = 10, linkTags = false }: Props) {
   const [clicks, setClicks] = useState(0) // sudah berapa kali "Lihat selengkapnya" diklik
   const [full, setFull] = useState<string | null>(null) // teks penuh (setelah diambil)
   const [loading, setLoading] = useState(false)
@@ -41,7 +60,13 @@ export default function ExpandableText({ text, totalLength, loadFull, limit = 40
 
   return (
     <div className="content">
-      {hasMore ? visible + '…' : source}
+      {hasMore ? (
+        <>
+          <Tagged text={visible} on={linkTags} cut />…
+        </>
+      ) : (
+        <Tagged text={source} on={linkTags} />
+      )}
       {(hasMore || clicks > 0) && (
         <>
           {' '}

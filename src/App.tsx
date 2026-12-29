@@ -10,6 +10,7 @@ const Verify = lazy(() => import('./pages/Verify'))
 const Profile = lazy(() => import('./pages/Profile'))
 const UserProfile = lazy(() => import('./pages/UserProfile'))
 const PostPage = lazy(() => import('./pages/PostPage'))
+const Search = lazy(() => import('./pages/Search'))
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/u/:username" element={<UserProfile />} />
             <Route path="/post/:id" element={<PostPage />} />
+            <Route path="/search" element={<Search />} />
             <Route element={<RequireAuth />}>
               <Route path="/profile" element={<Profile />} />
             </Route>

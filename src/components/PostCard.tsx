@@ -115,6 +115,7 @@ export default function PostCard({ post, meId, onChanged, onError, onNeedLogin, 
           key={post.updated_at} // teks diedit -> komponen dibuat ulang, status buka/tutup di-reset
           text={post.content_preview}
           totalLength={post.content_length}
+          linkTags
           loadFull={async () => {
             const full = await fetchFullContent(post.id)
             if (full === null) onError('Gagal memuat teks lengkap')
