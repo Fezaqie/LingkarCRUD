@@ -1,4 +1,4 @@
-import { SITE_URL, DEFAULT_IMAGE, excerpt, isHttpUrl, supa, seoBlock, getShell, injectSeo } from './_lib.js'
+import { SITE_URL, DEFAULT_IMAGE, excerpt, isHttpUrl, supa, seoBlock, getShell, injectSeo } from './lib.js'
 
 // Dipanggil Vercel untuk /post/:id dan /u/:username (lihat vercel.json).
 // Isinya = index.html aplikasi yang SAMA, tapi tag <head>-nya diganti sesuai postingan / profil.
