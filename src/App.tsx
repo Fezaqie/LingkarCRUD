@@ -11,6 +11,7 @@ const Profile = lazy(() => import('./pages/Profile'))
 const UserProfile = lazy(() => import('./pages/UserProfile'))
 const PostPage = lazy(() => import('./pages/PostPage'))
 const Search = lazy(() => import('./pages/Search'))
+const Notifications = lazy(() => import('./pages/Notifications'))
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/search" element={<Search />} />
             <Route element={<RequireAuth />}>
               <Route path="/profile" element={<Profile />} />
+              <Route path="/notifications" element={<Notifications />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

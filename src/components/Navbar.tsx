@@ -1,6 +1,23 @@
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import NotificationBell from './NotificationBell'
+
+// ikon navbar: garis tipis, warnanya ikut warna teks (currentColor), sama gayanya dengan Icons.tsx
+const navSvg = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
+const HomeIcon = () => (
+  <svg {...navSvg}>
+    <path d="M3 11.5 12 4l9 7.5" />
+    <path d="M5.5 10v9.5h13V10" />
+    <path d="M10 19.5v-5h4v5" />
+  </svg>
+)
+const UserIcon = () => (
+  <svg {...navSvg}>
+    <circle cx="12" cy="8" r="3.6" />
+    <path d="M4.5 20c.8-4 4-6 7.5-6s6.7 2 7.5 6" />
+  </svg>
+)
 
 export default function Navbar() {
   const { user, profile, loading } = useAuth()
@@ -25,8 +42,9 @@ export default function Navbar() {
       <div className="nav-links">
         {loading ? null : user ? (
           <>
-            <NavLink to="/" end>Beranda</NavLink>
-            <NavLink to="/profile">@{profile?.username ?? 'profil'}</NavLink>
+            <NavLink to="/" end className="notif-bell" aria-label="Beranda" title="Beranda"><HomeIcon /></NavLink>
+            <NotificationBell />
+            <NavLink to="/profile" className="notif-bell" aria-label={`Profil @${profile?.username ?? ''}`} title={`@${profile?.username ?? 'profil'}`}><UserIcon /></NavLink>
             <button className="btn ghost" onClick={() => supabase.auth.signOut()}>Keluar</button>
           </>
         ) : (

@@ -1,0 +1,13 @@
+/* ===== notifikasi (file baru; style.css tidak diubah) ===== */
+.notif-bell { position: relative; display: inline-flex; align-items: center; color: var(--ink); padding: 4px; border-radius: 8px; }
+.notif-bell:hover, .notif-bell.active { color: var(--pri); }
+.notif-badge { position: absolute; top: -4px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #e0245e; color: #fff; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
+
+.notif-list { gap: 0; padding: 4px 8px; }
+.notif-item { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 10px; color: var(--ink); }
+.notif-item + .notif-item { border-top: 1px solid var(--line); }
+.notif-item:hover { background: #f7f8fc; }
+.notif-item.unread { background: #eceefb; }
+.notif-item.unread:hover { background: #e3e6f8; }
+.notif-text { flex: 1; min-width: 0; word-break: break-word; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pri); flex: none; }
