@@ -1,3 +1,4 @@
+import Loader from '../components/Loader'
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -70,7 +71,7 @@ export default function Profile() {
     refreshProfile()
   }
 
-  if (!profile) return <p className="center muted">Memuat profil...</p>
+  if (!profile) return <Loader label="Memuat profil..." />
   const name = profile.full_name || profile.username
 
   return (

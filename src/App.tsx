@@ -1,3 +1,4 @@
+import Loader from './components/Loader'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
@@ -19,7 +20,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <FollowProvider>
-        <Suspense fallback={<p className="center muted">Memuat...</p>}>
+        <Suspense fallback={<Loader />}>
         <Routes>
           <Route element={<GuestOnly />}>
             <Route path="/login" element={<Login />} />

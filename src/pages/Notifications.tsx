@@ -1,3 +1,4 @@
+import Loader from '../components/Loader'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -66,7 +67,7 @@ export default function Notifications() {
     }
   }, [user?.id])
 
-  if (rows === null) return <p className="center muted">Memuat notifikasi...</p>
+  if (rows === null) return <Loader label="Memuat notifikasi..." />
 
   return (
     <>

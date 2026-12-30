@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, type CommentRow } from '../lib/supabase'
@@ -58,7 +59,7 @@ export default function CommentSection({ postId, meId, onChanged, onNeedLogin }:
 
   return (
     <div className="comments">
-      {loading && <p className="muted small">Memuat komentar...</p>}
+      {loading && <Loader label="Memuat komentar..." />}
       {!loading && items.length === 0 && <p className="muted small">Belum ada komentar.</p>}
 
       {items.map((c) => {

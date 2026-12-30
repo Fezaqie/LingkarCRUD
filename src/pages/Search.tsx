@@ -1,3 +1,4 @@
+import Loader from '../components/Loader'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -71,7 +72,7 @@ export default function Search() {
       )}
 
       {err && <p className="err">{err}</p>}
-      {loading && <p className="center muted">Mencari...</p>}
+      {loading && <Loader label="Mencari..." />}
 
       {!loading && (q.kind === 'text' || q.kind === 'tag' || q.kind === 'user') && !anything && !err && (
         <p className="center muted">Tidak ada hasil untuk “{raw}”.</p>

@@ -1,3 +1,4 @@
+import Loader from '../components/Loader'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, POST_SELECT, type PostRow } from '../lib/supabase'
@@ -82,7 +83,7 @@ export default function Home() {
       )}
 
       {err && <p className="err">{err}</p>}
-      {loading && <p className="center muted">Memuat...</p>}
+      {loading && <Loader />}
       {!loading && posts.length === 0 && <p className="center muted">Belum ada postingan. Jadi yang pertama!</p>}
 
       {posts.map((p) => (

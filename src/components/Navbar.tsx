@@ -44,7 +44,7 @@ export default function Navbar() {
           <>
             <NavLink to="/" end className="notif-bell" aria-label="Beranda" title="Beranda"><HomeIcon /></NavLink>
             <NotificationBell />
-            <NavLink to="/profile" className="notif-bell" aria-label={`Profil @${profile?.username ?? ''}`} title={`@${profile?.username ?? 'profil'}`}><UserIcon /></NavLink>
+            <NavLink to={profile ? `/u/${profile.username}` : '/profile'} className="notif-bell" aria-label={`Profil @${profile?.username ?? ''}`} title={`@${profile?.username ?? 'profil'}`}><UserIcon /></NavLink>
             <SettingsMenu />
           </>
         ) : (

@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Navbar from './Navbar'
@@ -19,7 +20,7 @@ export function Layout() {
 export function RequireAuth() {
   const { user, loading } = useAuth()
   useMeta({ title: 'Profil saya — Lingkar', path: '/profile', noindex: true })
-  if (loading) return <p className="center muted">Memuat...</p>
+  if (loading) return <Loader />
   if (!user) return <Navigate to="/login" replace />
   return <Outlet />
 }
@@ -28,7 +29,7 @@ export function RequireAuth() {
 export function GuestOnly() {
   const { user, loading } = useAuth()
   useMeta({ title: 'Masuk atau daftar — Lingkar', path: '/login', noindex: true })
-  if (loading) return <p className="center muted">Memuat...</p>
+  if (loading) return <Loader />
   if (user) return <Navigate to="/" replace />
   return <Outlet />
 }

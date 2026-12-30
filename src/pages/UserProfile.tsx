@@ -1,3 +1,4 @@
+import Loader from '../components/Loader'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -80,7 +81,7 @@ export default function UserProfile() {
       : { title: status === 'missing' ? 'Tidak ditemukan — Lingkar' : 'Memuat… — Lingkar', path: `/u/${username}`, noindex: status === 'missing' },
   )
 
-  if (status === 'loading') return <p className="center muted">Memuat profil...</p>
+  if (status === 'loading') return <Loader label="Memuat profil..." />
   if (status === 'missing' || !profile)
     return (
       <section className="card center">

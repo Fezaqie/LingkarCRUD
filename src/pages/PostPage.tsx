@@ -1,3 +1,4 @@
+import Loader from '../components/Loader'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase, POST_SELECT, type PostRow } from '../lib/supabase'
@@ -44,7 +45,7 @@ export default function PostPage() {
       : { title: status === 'missing' ? 'Tidak ditemukan — Lingkar' : 'Memuat… — Lingkar', path: `/post/${id}`, noindex: status === 'missing' },
   )
 
-  if (status === 'loading') return <p className="center muted">Memuat postingan...</p>
+  if (status === 'loading') return <Loader label="Memuat postingan..." />
   if (status === 'missing' || !post)
     return (
       <section className="card center">

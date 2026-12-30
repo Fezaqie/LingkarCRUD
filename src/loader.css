@@ -1,0 +1,7 @@
+/* ===== loading: 3 bola naik-turun; putaran + panjang garisnya digambar di Loader.tsx ===== */
+.loader { display: flex; justify-content: center; align-items: center; gap: 10px; height: 52px; margin: 16px auto; }
+.loader svg { width: 22px; height: 22px; animation: loader-bounce .6s ease-in-out infinite alternate; }
+.loader path { fill: var(--pri); }
+.loader svg:nth-child(2) { animation-delay: .2s; }
+.loader svg:nth-child(3) { animation-delay: .4s; }
+@keyframes loader-bounce { from { transform: translateY(10px); } to { transform: translateY(-10px); } }
