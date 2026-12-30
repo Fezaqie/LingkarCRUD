@@ -1,3 +1,4 @@
+import AuthChoice from '../components/AuthChoice'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -27,10 +28,12 @@ export default function Login() {
   return (
     <form className="card auth" onSubmit={submit}>
       <h1>Masuk Lingkar</h1>
-      <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-      <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-      {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy}>{busy ? 'Masuk...' : 'Masuk'}</button>
+      <AuthChoice>
+        <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+        <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        {err && <p className="err">{err}</p>}
+        <button className="btn" disabled={busy}>{busy ? 'Masuk...' : 'Masuk'}</button>
+      </AuthChoice>
       <p className="muted small center">Belum punya akun? <Link to="/register">Daftar</Link></p>
     </form>
   )

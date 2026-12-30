@@ -1,3 +1,4 @@
+import AuthChoice from '../components/AuthChoice'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -42,12 +43,14 @@ export default function Register() {
   return (
     <form className="card auth" onSubmit={submit}>
       <h1>Daftar Lingkar</h1>
-      <label>Nama lengkap<input value={f.fullName} onChange={set('fullName')} required /></label>
-      <label>Username<input value={f.username} onChange={set('username')} placeholder="huruf_kecil_123" required /></label>
-      <label>Email (Gmail)<input type="email" value={f.email} onChange={set('email')} required /></label>
-      <label>Password<input type="password" value={f.password} onChange={set('password')} placeholder="min. 8 karakter" required /></label>
-      {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy}>{busy ? 'Memproses...' : 'Daftar & kirim kode'}</button>
+      <AuthChoice>
+        <label>Nama lengkap<input value={f.fullName} onChange={set('fullName')} required /></label>
+        <label>Username<input value={f.username} onChange={set('username')} placeholder="huruf_kecil_123" required /></label>
+        <label>Email (Gmail)<input type="email" value={f.email} onChange={set('email')} required /></label>
+        <label>Password<input type="password" value={f.password} onChange={set('password')} placeholder="min. 8 karakter" required /></label>
+        {err && <p className="err">{err}</p>}
+        <button className="btn" disabled={busy}>{busy ? 'Memproses...' : 'Daftar & kirim kode'}</button>
+      </AuthChoice>
       <p className="muted small center">Sudah punya akun? <Link to="/login">Masuk</Link></p>
     </form>
   )

@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FiSettings } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../context/AuthContext'
 import '../settingsmenu.css'
 
 // Tombol gerigi di navbar. Klik -> menu: Edit profil, Ganti password, Keluar.
 // Menu menutup kalau klik di luar, tekan Esc, atau pilih salah satu isinya.
 export default function SettingsMenu() {
   const [open, setOpen] = useState(false)
+  const { user } = useAuth()
+  // akun yang daftar lewat Google tidak punya password, jadi menunya disembunyikan
+  const punyaPassword = user?.app_metadata.providers?.includes('email')
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -43,7 +47,7 @@ export default function SettingsMenu() {
       {open && (
         <div className="gear-menu" role="menu">
           <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}>Edit profil</Link>
-          <Link to="/password" role="menuitem" onClick={() => setOpen(false)}>Ganti password</Link>
+          {punyaPassword && <Link to="/password" role="menuitem" onClick={() => setOpen(false)}>Ganti password</Link>}
           <div className="gear-sep" role="separator" />
           <button
             type="button"
