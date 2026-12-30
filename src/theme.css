@@ -1,0 +1,22 @@
+/* ===== tema gelap (aktif kalau <html data-theme="dark">) ===== */
+:root[data-theme="dark"] { --bg: #0f1115; --card: #191c22; --ink: #e7e9ee; --mut: #9aa0ab; --pri: #fff; --line: #2c313a; --err: #ff6b60; --ok: #3ecf7a; --social: #fff; color-scheme: dark; }
+[data-theme="dark"] :is(.nav, .gear-menu, .google-btn, input, textarea) { background: var(--card); color: var(--ink); }
+[data-theme="dark"] :is(.nav-search input, .comment .bubble, .btn.like, .post-img) { background: #232730; }
+[data-theme="dark"] :is(.gear-menu a, .gear-menu button, .btn.ghost, .google-btn):hover:not(:disabled) { background: #262b34; }
+[data-theme="dark"] :is(.tab.on, .follow-btn.on, .tag-chip, .notif-item.unread, code) { background: #2a2e36; }
+[data-theme="dark"] .notif-item:hover { background: #232730; }
+[data-theme="dark"] .btn.like.on { background: #3a2028; }
+[data-theme="dark"] .btn:not(.ghost, .like) { background: #fff; color: #111; }
+/* semua yang tadinya biru -> putih; isi di atas latar putih dibuat gelap */
+[data-theme="dark"] :is(.follow-btn:not(.on), .avatar) { background: #fff; color: #111; }
+[data-theme="dark"] .google-btn { border-color: #fff; }
+[data-theme="dark"] :is(input, textarea):focus { outline-color: #ffffff55; border-color: #fff; }
+
+/* ===== switch tema di menu gerigi ===== */
+.gear-menu .theme-row { display: flex; justify-content: space-between; align-items: center; }
+.switch { position: relative; width: 36px; height: 20px; border-radius: 999px; background: #c4c8d0; flex: none; transition: background .2s ease-in-out; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s ease-in-out; }
+[aria-checked="true"] > .switch { background: #4f46e5; }
+[aria-checked="true"] > .switch::after { transform: translateX(16px); }
+[data-theme="dark"] [aria-checked="true"] > .switch { background: #fff; }
+[data-theme="dark"] [aria-checked="true"] > .switch::after { background: #111; }

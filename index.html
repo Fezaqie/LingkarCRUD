@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#0f1115" />
   <link rel="icon" type="image/webp" href="/lingkarlogo.webp" />
+
+  <script>
+    try {
+      var t = localStorage.getItem('tema') || 'dark' // gelap = tema utama
+      document.documentElement.dataset.theme = t
+    } catch (e) {}
+  </script>
 
   <!--seo:start-->
   <title>Lingkar — sosmed mini untuk berbagi cerita</title>

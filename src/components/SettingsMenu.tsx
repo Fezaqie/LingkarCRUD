@@ -13,6 +13,18 @@ export default function SettingsMenu() {
   // akun yang daftar lewat Google tidak punya password, jadi menunya disembunyikan
   const punyaPassword = user?.app_metadata.providers?.includes('email')
   const box = useRef<HTMLDivElement>(null)
+  const [gelap, setGelap] = useState(() => document.documentElement.dataset.theme === 'dark')
+
+  function gantiTema() {
+    const tema = gelap ? 'light' : 'dark'
+    document.documentElement.dataset.theme = tema
+    try {
+      localStorage.setItem('tema', tema)
+    } catch {
+      // penyimpanan diblokir: tema tetap ganti, hanya tidak diingat
+    }
+    setGelap(!gelap)
+  }
 
   useEffect(() => {
     if (!open) return
@@ -48,6 +60,10 @@ export default function SettingsMenu() {
         <div className="gear-menu" role="menu">
           <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}>Edit profil</Link>
           {punyaPassword && <Link to="/password" role="menuitem" onClick={() => setOpen(false)}>Ganti password</Link>}
+          <button type="button" role="menuitemcheckbox" aria-checked={gelap} className="theme-row" onClick={gantiTema}>
+            Mode gelap
+            <span className="switch" aria-hidden="true" />
+          </button>
           <div className="gear-sep" role="separator" />
           <button
             type="button"
