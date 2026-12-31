@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import NotificationBell from './NotificationBell'
+import ChatBell from './ChatBell'
 import SettingsMenu from './SettingsMenu'
 
 // ikon navbar: garis tipis, warnanya ikut warna teks (currentColor), sama gayanya dengan Icons.tsx
@@ -44,6 +45,7 @@ export default function Navbar() {
           <>
             <NavLink to="/" end className="notif-bell" aria-label="Beranda" title="Beranda"><HomeIcon /></NavLink>
             <NotificationBell />
+            <ChatBell />
             <NavLink to={profile ? `/u/${profile.username}` : '/profile'} className="notif-bell" aria-label={`Profil @${profile?.username ?? ''}`} title={`@${profile?.username ?? 'profil'}`}><UserIcon /></NavLink>
             <SettingsMenu />
           </>

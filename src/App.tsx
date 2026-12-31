@@ -14,6 +14,8 @@ const UserProfile = lazy(() => import('./pages/UserProfile'))
 const PostPage = lazy(() => import('./pages/PostPage'))
 const Search = lazy(() => import('./pages/Search'))
 const Notifications = lazy(() => import('./pages/Notifications'))
+const Messages = lazy(() => import('./pages/Messages'))
+const Chat = lazy(() => import('./pages/Chat'))
 const ChangePassword = lazy(() => import('./pages/ChangePassword'))
 const Admin = lazy(() => import('./pages/Admin'))
 
@@ -39,6 +41,8 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route path="/profile" element={<Profile />} />
               <Route path="/notifications" element={<Notifications />} />
+              <Route path="/messages" element={<Messages />} />
+              <Route path="/messages/:id" element={<Chat />} />
               <Route path="/password" element={<ChangePassword />} />
             </Route>
           </Route>

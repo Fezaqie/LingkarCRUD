@@ -1,6 +1,6 @@
 import Loader from '../components/Loader'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   supabase, POST_SELECT, fetchFollowers, fetchFollowing, fetchFollowCounts,
   type PostRow, type Profile, type PersonLite,
@@ -11,6 +11,8 @@ import Avatar from '../components/Avatar'
 import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
 import FollowButton from '../components/FollowButton'
+import { ChatIcon } from '../components/ChatBell'
+import { errText, startConversation } from '../lib/chat'
 import PeopleList from '../components/PeopleList'
 import SocialLinks from '../components/SocialLinks'
 import { useMeta } from '../lib/useMeta'
@@ -28,6 +30,8 @@ export default function UserProfile() {
   const [status, setStatus] = useState<'loading' | 'ok' | 'missing'>('loading')
   const [err, setErr] = useState('')
   const [prompt, setPrompt] = useState('')
+  const navigate = useNavigate()
+  const [opening, setOpening] = useState(false)
   const [tab, setTab] = useState<Tab>('posts')
   const [counts, setCounts] = useState({ followers: 0, following: 0 })
   const [people, setPeople] = useState<PersonLite[]>([])
@@ -92,6 +96,18 @@ export default function UserProfile() {
 
   const name = profile.full_name || profile.username
   const mine = user?.id === profile.id
+  // tombol "Kirim pesan": buat (atau buka) ruang obrolan lalu pindah ke sana. Tamu diminta login dulu.
+  async function openChat() {
+    if (!user) return setPrompt('mengirim pesan')
+    if (!profile) return
+    setOpening(true)
+    try {
+      navigate(`/messages/${await startConversation(profile.id)}`)
+    } catch (e) {
+      setErr(errText(e, 'Gagal membuka chat'))
+    }
+    setOpening(false)
+  }
 
   return (
     <>
@@ -108,7 +124,12 @@ export default function UserProfile() {
               <div className="muted small">{followingIds.has(profile.id) ? 'Saling mengikuti' : 'Mengikuti kamu'}</div>
             )}
           </div>
-          <div className="push-right">
+          <div className="push-right row">
+            {!mine && (
+              <button type="button" className="msg-btn" onClick={openChat} disabled={opening}>
+                <ChatIcon size={16} /> {opening ? 'Membuka…' : 'Kirim pesan'}
+              </button>
+            )}
             <FollowButton targetId={profile.id} onNeedLogin={setPrompt} onError={setErr} />
           </div>
         </div>
