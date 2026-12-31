@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { FiSettings } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { useIsAdmin } from '../lib/useIsAdmin'
 import '../settingsmenu.css'
 
 // Tombol gerigi di navbar. Klik -> menu: Edit profil, Ganti password, Keluar.
@@ -13,6 +14,7 @@ export default function SettingsMenu() {
   // akun yang daftar lewat Google tidak punya password, jadi menunya disembunyikan
   const punyaPassword = user?.app_metadata.providers?.includes('email')
   const box = useRef<HTMLDivElement>(null)
+  const admin = useIsAdmin() === true // menu "Panel admin" hanya muncul untuk akun yang ada di tabel admins
   const [gelap, setGelap] = useState(() => document.documentElement.dataset.theme === 'dark')
 
   function gantiTema() {
@@ -59,6 +61,7 @@ export default function SettingsMenu() {
       {open && (
         <div className="gear-menu" role="menu">
           <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}>Edit profil</Link>
+          {admin && <Link to="/admin" role="menuitem" onClick={() => setOpen(false)}>Panel admin</Link>}
           {punyaPassword && <Link to="/password" role="menuitem" onClick={() => setOpen(false)}>Ganti password</Link>}
           <button type="button" role="menuitemcheckbox" aria-checked={gelap} className="theme-row" onClick={gantiTema}>
             Mode gelap

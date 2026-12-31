@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { FollowProvider } from './context/FollowContext'
+import ModerationNotice from './components/ModerationNotice'
 import { GuestOnly, Layout, RequireAuth } from './components/Guards'
 import Home from './pages/Home'
 const Login = lazy(() => import('./pages/Login'))
@@ -14,11 +15,13 @@ const PostPage = lazy(() => import('./pages/PostPage'))
 const Search = lazy(() => import('./pages/Search'))
 const Notifications = lazy(() => import('./pages/Notifications'))
 const ChangePassword = lazy(() => import('./pages/ChangePassword'))
+const Admin = lazy(() => import('./pages/Admin'))
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ModerationNotice />
         <FollowProvider>
         <Suspense fallback={<Loader />}>
         <Routes>
@@ -27,6 +30,7 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/verify" element={<Verify />} />
           </Route>
+          <Route path="/admin" element={<Admin />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/u/:username" element={<UserProfile />} />

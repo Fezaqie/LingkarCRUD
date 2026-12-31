@@ -1,0 +1,22 @@
+/* ===== panel admin (file baru; style.css dan theme.css tidak diubah) ===== */
+.wrap.admin-wrap { max-width: 920px; }
+.admin-bar { background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 2; }
+.admin-bar h1 { font-size: 18px; margin: 0; }
+.admin-login { margin: 40px auto; max-width: 380px; }
+.admin-col { display: grid; gap: 12px; margin-top: 12px; }
+.admin-search { display: flex; gap: 8px; }
+.admin-search input { flex: 1; }
+.admin-item { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px #0001; display: grid; gap: 10px; min-width: 0; }
+.admin-head { display: flex; gap: 10px; align-items: flex-start; }
+.admin-badges { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 2px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-form { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.admin-snippet { white-space: pre-wrap; word-break: break-word; }
+.btn.sm { padding: 5px 11px; font-size: 13px; }
+.admin-wrap select, .admin-form select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; width: 100%; background: var(--card); color: var(--ink); }
+.admin-search select { width: auto; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--ink); }
+.badge.bad { background: #ffe9ec; color: #c0183f; }
+.badge.warn { background: #fff3d6; color: #8a5a00; }
+[data-theme="dark"] .badge.bad { background: #3a2028; color: #ff8fa8; }
+[data-theme="dark"] .badge.warn { background: #3a3220; color: #f3c969; }

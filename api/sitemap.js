@@ -1,4 +1,4 @@
-import { SITE_URL, supa } from './_lib.js'
+import { SITE_URL, supa } from './lib.js'
 
 // /sitemap.xml: daftar semua halaman publik supaya Google tahu apa yang bisa di-index
 export default async function handler(req, res) {
