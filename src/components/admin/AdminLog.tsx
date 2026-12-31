@@ -1,3 +1,4 @@
+import Loader from '../Loader'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 
@@ -57,7 +58,7 @@ export default function AdminLog() {
   return (
     <div className="admin-col">
       {err && <p className="err">{err}</p>}
-      {loading && <p className="muted center">Memuat...</p>}
+      {loading && <Loader />}
       {!loading && rows.length === 0 && !err && <p className="muted center">Belum ada aksi admin.</p>}
       {rows.map((r) => (
         <div key={r.id} className="admin-item">

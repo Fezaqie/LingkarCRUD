@@ -1,3 +1,4 @@
+import Loader from '../Loader'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
@@ -140,7 +141,7 @@ export default function AdminPosts({ userFilter, onClearUser }: { userFilter: { 
           )}
         </div>
       ))}
-      {loading && <p className="muted center">Memuat...</p>}
+      {loading && <Loader />}
       {more && !loading && <button className="btn ghost" onClick={() => load(rows.length)}>Muat lebih banyak</button>}
     </div>
   )

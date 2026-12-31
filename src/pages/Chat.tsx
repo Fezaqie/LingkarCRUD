@@ -1,16 +1,48 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type TouchEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import {
-  MAX_LEN, blockUser, clearChat, clock, dayLabel, errText, fetchMessages, fetchThread, markRead,
-  mergeMsgs, sendMessage, unblockUser, type Message, type ThreadInfo,
+  DELETED_TEXT, MAX_LEN, blockUser, clearChat, clock, dayLabel, deleteForAll, errText, fetchMessages, fetchThread, hideMessage,
+  markRead, mergeMsgs, sendMessage, unblockUser, type Message, type ThreadInfo,
 } from '../lib/chat'
 import { useAuth } from '../context/AuthContext'
 import Avatar from '../components/Avatar'
+import Loader from '../components/Loader'
 import { ChatIcon } from '../components/ChatBell'
 import '../Chat.css'
 
-// Ruang obrolan satu orang: gelembung + jam, pesan baru langsung muncul (Realtime), bersihkan chat, blokir.
+// centang: 1 = terkirim, 2 = sudah dibaca (biru)
+function Tick({ read }: { read: boolean }) {
+  return (
+    <svg
+      className={`tick${read ? ' read' : ''}`}
+      width={read ? 17 : 12}
+      height="11"
+      viewBox={read ? '0 0 17 11' : '0 0 12 11'}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label={read ? 'Dibaca' : 'Terkirim'}
+    >
+      <path d="M1 6l3 3 6.5-7.5" />
+      {read && <path d="M6 6l3 3 6.5-7.5" />}
+    </svg>
+  )
+}
+
+const MENU_W = 210
+type MsgMenu = { m: Message; x: number; y: number }
+
+// pesan error database kalau SQL fitur hapus belum dijalankan
+const friendly = (e: unknown) => {
+  const t = errText(e)
+  return /hide_message|delete_message_for_all|hidden_by|deleted_at/i.test(t) ? 'Fitur hapus pesan belum aktif di database. Jalankan supabase/chat-delete.sql dulu.' : t
+}
+
+// Ruang obrolan satu orang: gelembung + jam + centang, pesan baru langsung muncul (Realtime), hapus pesan (klik kanan / tekan lama), bersihkan chat, blokir.
 export default function Chat() {
   const { id } = useParams()
   const cid = Number(id)
@@ -23,8 +55,10 @@ export default function Chat() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [menu, setMenu] = useState(false)
+  const [msgMenu, setMsgMenu] = useState<MsgMenu | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const taRef = useRef<HTMLTextAreaElement>(null)
+  const pressTimer = useRef<number | undefined>(undefined)
 
   // muat info percakapan + pesan, lalu tandai dibaca
   useEffect(() => {
@@ -39,7 +73,7 @@ export default function Chat() {
         if (!alive) return
         setInfo(t)
         if (!t) return
-        const m = await fetchMessages(cid, t.clearedAt)
+        const m = await fetchMessages(cid, t.clearedAt, me)
         if (!alive) return
         setMsgs(m)
         markRead(cid, me)
@@ -70,13 +104,18 @@ export default function Chat() {
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${threadId}` }, (p) => {
         const m = p.new as Message
-        setMsgs((cur) => cur.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at } : x)))
+        // dihapus "untuk saya" dari perangkat lain -> buang; selain itu perbarui status baca / hapus untuk semua
+        if (m.hidden_by?.includes(me)) {
+          setMsgs((cur) => cur.filter((x) => x.id !== m.id))
+          return
+        }
+        setMsgs((cur) => cur.map((x) => (x.id === m.id ? { ...x, read_at: m.read_at, content: m.content, deleted_at: m.deleted_at } : x)))
       })
       .subscribe()
     const sync = async () => {
       if (document.visibilityState !== 'visible') return
       try {
-        const fresh = await fetchMessages(threadId, clearedAt, 50)
+        const fresh = await fetchMessages(threadId, clearedAt, me, 50)
         setMsgs((cur) => mergeMsgs(cur, fresh))
         if (fresh.some((m) => m.sender_id !== me && !m.read_at)) markRead(threadId, me)
       } catch {
@@ -97,6 +136,19 @@ export default function Chat() {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [msgs.length, info])
+
+  // menu pesan: tutup dengan Esc atau saat daftar digulir
+  useEffect(() => {
+    if (!msgMenu) return
+    const close = () => setMsgMenu(null)
+    const onEsc = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && close()
+    document.addEventListener('keydown', onEsc)
+    window.addEventListener('resize', close)
+    return () => {
+      document.removeEventListener('keydown', onEsc)
+      window.removeEventListener('resize', close)
+    }
+  }, [msgMenu])
 
   const reloadInfo = useCallback(async () => {
     const t = await fetchThread(cid, me)
@@ -164,7 +216,52 @@ export default function Chat() {
     }
   }
 
-  if (info === undefined) return <p className="center muted">Memuat...</p>
+  // ---------- menu satu pesan ----------
+  function openMsgMenu(m: Message, x: number, y: number) {
+    const h = m.sender_id === me && !m.deleted_at ? 150 : 110
+    setMsgMenu({ m, x: Math.max(8, Math.min(x, window.innerWidth - MENU_W - 8)), y: Math.max(8, Math.min(y, window.innerHeight - h - 8)) })
+  }
+  const onCtx = (e: MouseEvent, m: Message) => {
+    e.preventDefault() // ganti menu bawaan browser dengan menu pesan
+    openMsgMenu(m, e.clientX, e.clientY)
+  }
+  const startPress = (e: TouchEvent, m: Message) => {
+    const t = e.touches[0]
+    window.clearTimeout(pressTimer.current)
+    pressTimer.current = window.setTimeout(() => openMsgMenu(m, t.clientX, t.clientY), 450) // tekan lama di HP
+  }
+  const cancelPress = () => window.clearTimeout(pressTimer.current)
+
+  async function doCopy(m: Message) {
+    setMsgMenu(null)
+    try {
+      await navigator.clipboard.writeText(m.content)
+    } catch {
+      setErr('Gagal menyalin pesan')
+    }
+  }
+  async function doHide(m: Message) {
+    setMsgMenu(null)
+    setMsgs((cur) => cur.filter((x) => x.id !== m.id)) // langsung hilang dari layar, dikembalikan kalau gagal
+    try {
+      await hideMessage(m.id)
+    } catch (e) {
+      setMsgs((cur) => mergeMsgs(cur, [m]))
+      setErr(friendly(e))
+    }
+  }
+  async function doDeleteAll(m: Message) {
+    setMsgMenu(null)
+    if (!window.confirm('Hapus pesan ini untuk semua orang? Isinya akan diganti keterangan "Pesan ini telah dihapus".')) return
+    try {
+      await deleteForAll(m.id)
+      setMsgs((cur) => cur.map((x) => (x.id === m.id ? { ...x, content: DELETED_TEXT, deleted_at: new Date().toISOString() } : x)))
+    } catch (e) {
+      setErr(friendly(e))
+    }
+  }
+
+  if (info === undefined) return <Loader label="Memuat percakapan..." />
   if (info === null)
     return (
       <>
@@ -176,7 +273,7 @@ export default function Chat() {
 
   const other = info.other
   const name = other.full_name || other.username
-  const lastMine = [...msgs].reverse().find((m) => m.sender_id === me)
+  const lastMine = [...msgs].reverse().find((m) => m.sender_id === me && !m.deleted_at)
 
   return (
     <section className="card chat">
@@ -205,20 +302,39 @@ export default function Chat() {
         )}
       </header>
 
-      <div className="chat-list" ref={listRef}>
+      <div className="chat-list" ref={listRef} onScroll={() => msgMenu && setMsgMenu(null)}>
         {msgs.length === 0 && <p className="center muted chat-empty">Belum ada pesan. Sapa {name}!</p>}
         {msgs.map((m, i) => {
           const mine = m.sender_id === me
+          const gone = Boolean(m.deleted_at)
           const showDay = i === 0 || dayLabel(m.created_at) !== dayLabel(msgs[i - 1].created_at)
           return (
             <div key={m.id} className="chat-item">
               {showDay && <div className="chat-day">{dayLabel(m.created_at)}</div>}
               <div className={`bubble-row ${mine ? 'me' : 'them'}`}>
-                <div className="bubble">
-                  {m.content}
+                <button
+                  type="button"
+                  className="bubble-more"
+                  aria-label="Opsi pesan"
+                  onClick={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect()
+                    openMsgMenu(m, mine ? r.right - MENU_W : r.left, r.bottom + 4)
+                  }}
+                >
+                  ⌄
+                </button>
+                <div
+                  className={`bubble${gone ? ' deleted' : ''}`}
+                  onContextMenu={(e) => onCtx(e, m)}
+                  onTouchStart={(e) => startPress(e, m)}
+                  onTouchEnd={cancelPress}
+                  onTouchMove={cancelPress}
+                  onTouchCancel={cancelPress}
+                >
+                  {gone ? DELETED_TEXT : m.content}
                   <time className="bubble-time" dateTime={m.created_at} title={new Date(m.created_at).toLocaleString('id-ID')}>
                     {clock(m.created_at)}
-                    {mine && <span className={`tick${m.read_at ? ' read' : ''}`} aria-label={m.read_at ? 'Dibaca' : 'Terkirim'}>{m.read_at ? '✓✓' : '✓'}</span>}
+                    {mine && !gone && <Tick read={Boolean(m.read_at)} />}
                   </time>
                 </div>
               </div>
@@ -227,6 +343,19 @@ export default function Chat() {
           )
         })}
       </div>
+
+      {msgMenu && (
+        <>
+          <div className="chat-scrim msg-scrim" onClick={() => setMsgMenu(null)} onContextMenu={(e) => { e.preventDefault(); setMsgMenu(null) }} />
+          <div className="msg-menu" role="menu" style={{ left: msgMenu.x, top: msgMenu.y, width: MENU_W }}>
+            {!msgMenu.m.deleted_at && <button type="button" role="menuitem" onClick={() => doCopy(msgMenu.m)}>Salin</button>}
+            <button type="button" role="menuitem" onClick={() => doHide(msgMenu.m)}>Hapus untuk saya</button>
+            {msgMenu.m.sender_id === me && !msgMenu.m.deleted_at && (
+              <button type="button" role="menuitem" className="danger" onClick={() => doDeleteAll(msgMenu.m)}>Hapus untuk semua</button>
+            )}
+          </div>
+        </>
+      )}
 
       {err && <p className="err chat-err">{err}</p>}
 

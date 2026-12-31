@@ -10,7 +10,10 @@ export type Message = {
   content: string
   created_at: string
   read_at: string | null // kosong = belum dibaca lawan bicara
+  deleted_at: string | null // terisi = pengirim menghapus untuk semua orang
+  hidden_by: string[] // id pengguna yang menghapus pesan ini "untuk saya"
 }
+export const DELETED_TEXT = 'Pesan ini telah dihapus' // sama dengan isi yang ditulis delete_message_for_all di database
 export type InboxRow = {
   conversation_id: number
   other_id: string
@@ -31,7 +34,7 @@ export type ThreadInfo = {
   blocked: boolean // ada blokir (arah mana pun): kirim pesan dimatikan
 }
 
-const MSG_COLS = 'id, conversation_id, sender_id, content, created_at, read_at'
+const MSG_COLS = 'id, conversation_id, sender_id, content, created_at, read_at, deleted_at, hidden_by'
 export const errText = (e: unknown, fallback = 'Terjadi kesalahan') => (e instanceof Error ? e.message : fallback)
 
 // ---------- jam dan tanggal ----------
@@ -115,8 +118,8 @@ export async function fetchThread(cid: number, me: string): Promise<ThreadInfo |
   }
 }
 
-export async function fetchMessages(cid: number, clearedAt: string | null, limit = 200): Promise<Message[]> {
-  let q = supabase.from('messages').select(MSG_COLS).eq('conversation_id', cid)
+export async function fetchMessages(cid: number, clearedAt: string | null, me: string, limit = 200): Promise<Message[]> {
+  let q = supabase.from('messages').select(MSG_COLS).eq('conversation_id', cid).not('hidden_by', 'cs', `{${me}}`) // buang yang kuhapus "untuk saya"
   if (clearedAt) q = q.gt('created_at', clearedAt)
   const { data, error } = await q.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(limit)
   if (error) throw new Error(error.message)
@@ -132,6 +135,17 @@ export async function sendMessage(cid: number, content: string): Promise<Message
 // tandai semua pesan dari lawan sebagai dibaca
 export async function markRead(cid: number, me: string) {
   await supabase.from('messages').update({ read_at: new Date().toISOString() }).eq('conversation_id', cid).neq('sender_id', me).is('read_at', null)
+}
+
+// hapus untuk saya: pesan cuma hilang dari layarku
+export async function hideMessage(mid: number) {
+  const { error } = await supabase.rpc('hide_message', { mid })
+  if (error) throw new Error(error.message)
+}
+// hapus untuk semua: hanya pengirim; isi diganti keterangan di database
+export async function deleteForAll(mid: number) {
+  const { error } = await supabase.rpc('delete_message_for_all', { mid })
+  if (error) throw new Error(error.message)
 }
 
 export async function clearChat(cid: number) {

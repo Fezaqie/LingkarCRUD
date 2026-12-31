@@ -23,9 +23,12 @@ const UserIcon = () => (
 export default function Navbar() {
   const { user, profile, loading } = useAuth()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const onSearch = useLocation().pathname === '/search'
-  const current = onSearch ? (params.get('q') ?? '') : '' // di halaman hasil, kotak berisi kata yang sedang dicari
+  const [params, setParams] = useSearchParams()
+  const { pathname } = useLocation()
+  const onSearch = pathname === '/search'
+  const inInbox = pathname === '/messages'
+  const onChat = inInbox || pathname.startsWith('/messages/') // di area pesan, kotak cari = cari orang di chat (bukan cari postingan)
+  const current = onSearch || inInbox ? (params.get('q') ?? '') : '' // di halaman hasil, kotak berisi kata yang sedang dicari
   return (
     <nav className="nav">
       <Link to="/" className="brand">Lingkar</Link>
@@ -35,10 +38,25 @@ export default function Navbar() {
         onSubmit={(e) => {
           e.preventDefault()
           const v = String(new FormData(e.currentTarget).get('q') ?? '').trim()
-          if (v) navigate(`/search?q=${encodeURIComponent(v)}`)
+          if (onChat) navigate(v ? `/messages?q=${encodeURIComponent(v)}` : '/messages')
+          else if (v) navigate(`/search?q=${encodeURIComponent(v)}`)
         }}
       >
-        <input key={current} name="q" type="search" defaultValue={current} maxLength={100} placeholder="Cari kata, @nama, #tag" aria-label="Cari" />
+        {onChat ? (
+          <input
+            key={inInbox ? 'chat-inbox' : 'chat-room'}
+            name="q"
+            type="search"
+            defaultValue={current}
+            maxLength={50}
+            placeholder="Cari orang di chat"
+            aria-label="Cari orang di chat"
+            // di kotak masuk daftar langsung tersaring saat mengetik; di ruang obrolan baru jalan setelah Enter
+            onChange={inInbox ? (e) => setParams(e.target.value.trim() ? { q: e.target.value } : {}, { replace: true }) : undefined}
+          />
+        ) : (
+          <input key={current} name="q" type="search" defaultValue={current} maxLength={100} placeholder="Cari kata, @nama, #tag" aria-label="Cari" />
+        )}
       </form>
       <div className="nav-links">
         {loading ? null : user ? (

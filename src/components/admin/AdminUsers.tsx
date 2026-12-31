@@ -1,3 +1,4 @@
+import Loader from '../Loader'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
@@ -173,7 +174,7 @@ export default function AdminUsers({ onShowPosts }: { onShowPosts: (u: { id: str
       </form>
       {notice && <p className="ok">{notice}</p>}
       {err && <p className="err">{err}</p>}
-      {loading && <p className="muted center">Memuat...</p>}
+      {loading && <Loader />}
       {!loading && rows.length === 0 && <p className="muted center">Tidak ada pengguna.</p>}
       {rows.map((u) => {
         const isAdmin = admins.has(u.id)

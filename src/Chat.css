@@ -39,9 +39,25 @@
 .them .bubble { border-bottom-left-radius: 4px; }
 .me .bubble { background: var(--pri); color: #fff; border-bottom-right-radius: 4px; }
 .bubble-time { float: right; margin: 7px 0 0 12px; font-size: 11px; opacity: .72; display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
-.tick { letter-spacing: -2px; }
+.tick { flex: none; }
 .tick.read { color: #bfe9ff; opacity: 1; }
 .chat-seen { justify-self: end; font-size: 11px; color: var(--mut); padding-right: 4px; }
+.bubble.deleted { font-style: italic; opacity: .75; }
+.bubble { user-select: text; -webkit-touch-callout: none; }
+.bubble-row { align-items: center; gap: 4px; }
+.me .bubble-more { order: -1; }
+/* tombol opsi: muncul saat kursor di atas pesan; di layar sentuh selalu terlihat samar */
+.bubble-more { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--mut); font-size: 16px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .12s; padding: 0; }
+.bubble-row:hover .bubble-more, .bubble-more:focus-visible { opacity: 1; }
+.bubble-more:hover { background: color-mix(in srgb, var(--mut) 18%, transparent); }
+@media (hover: none) { .bubble-more { opacity: .45; } }
+
+/* menu satu pesan (klik kanan / tekan lama / tombol opsi) */
+.msg-scrim { z-index: 40; }
+.msg-menu { position: fixed; z-index: 41; display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px #0004; overflow: hidden; }
+.msg-menu button { font: inherit; text-align: left; background: none; border: 0; padding: 10px 14px; cursor: pointer; color: var(--ink); }
+.msg-menu button:hover { background: color-mix(in srgb, var(--pri) 8%, transparent); }
+.msg-menu button.danger { color: var(--err); }
 .chat-empty { margin: auto; }
 .chat-err { margin: 0; padding: 6px 14px; }
 
@@ -50,3 +66,10 @@
 .send-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--pri); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .send-btn:disabled { opacity: .45; cursor: default; }
 .chat-note { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--line); color: var(--mut); text-align: center; }
+
+/* ===== mode gelap: --pri jadi putih, jadi semua yang memakai --pri + teks putih harus dibalik (tadinya putih di atas putih) ===== */
+[data-theme="dark"] .me .bubble { background: #f1f2f5; color: #111; }
+[data-theme="dark"] .them .bubble { background: #262b34; color: var(--ink); }
+[data-theme="dark"] .tick.read { color: #2563eb; }
+[data-theme="dark"] .send-btn, [data-theme="dark"] .chat-badge { background: #fff; color: #111; }
+[data-theme="dark"] .msg-menu button:hover, [data-theme="dark"] .chat-menu button:hover { background: #262b34; }

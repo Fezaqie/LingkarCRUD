@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { errText, fetchInbox, inboxTime, type InboxRow } from '../lib/chat'
 import { useAuth } from '../context/AuthContext'
 import Avatar from '../components/Avatar'
+import Loader from '../components/Loader'
 import '../Chat.css'
 
 // Kotak masuk: satu baris per percakapan, yang terbaru di atas. Percakapan baru dimulai dari tombol "Kirim pesan" di profil.
@@ -12,6 +13,8 @@ export default function Messages() {
   const me = user?.id ?? ''
   const [rows, setRows] = useState<InboxRow[] | null>(null)
   const [err, setErr] = useState('')
+  const [params] = useSearchParams()
+  const q = (params.get('q') ?? '').trim().toLowerCase().replace(/^@/, '') // diisi dari kotak cari di navbar
 
   const load = useCallback(async () => {
     try {
@@ -34,17 +37,22 @@ export default function Messages() {
     }
   }, [load, me])
 
+  const shown = rows && q ? rows.filter((r) => `${r.full_name ?? ''} ${r.username}`.toLowerCase().includes(q)) : rows
+
   return (
     <>
       <h1 className="chat-title">Pesan</h1>
       {err && <p className="err">{err}</p>}
-      {rows === null && <p className="center muted">Memuat...</p>}
+      {rows === null && <Loader label="Memuat pesan..." />}
       {rows && rows.length === 0 && !err && (
         <p className="center muted">Belum ada percakapan. Buka profil seseorang lalu tekan <b>Kirim pesan</b>.</p>
       )}
-      {rows && rows.length > 0 && (
+      {rows && rows.length > 0 && shown && shown.length === 0 && (
+        <p className="center muted">Tidak ada orang bernama “{params.get('q')}” di chat kamu.</p>
+      )}
+      {shown && shown.length > 0 && (
         <div className="card inbox">
-          {rows.map((r) => {
+          {shown.map((r) => {
             const name = r.full_name || r.username
             return (
               <Link key={r.conversation_id} className="inbox-item" to={`/messages/${r.conversation_id}`}>
