@@ -8,6 +8,7 @@ import Avatar from './Avatar'
 import CommentSection from './CommentSection'
 import ExpandableText from './ExpandableText'
 import FollowButton from './FollowButton'
+import VideoPlayer from './VideoPlayer'
 import { CommentIcon, HeartIcon, ShareIcon } from './Icons'
 
 type Props = {
@@ -166,7 +167,7 @@ function PostImage({ url, who }: { url: string; who: string }) {
       </p>
     )
   if (isVideoUrl(url))
-    return <video className="post-video" src={url} controls preload="metadata" playsInline onError={() => setFailed(true)} />
+    return <VideoPlayer key={url} src={url} className="w-full" onError={() => setFailed(true)} />
   return (
     <img
       className="post-img"

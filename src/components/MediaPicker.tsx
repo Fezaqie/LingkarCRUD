@@ -1,4 +1,5 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import VideoPlayer from './VideoPlayer'
 import { ACCEPT, isVideoUrl, uploadMedia } from '../lib/media'
 import '../upload.css'
 
@@ -7,10 +8,11 @@ type Props = {
   onChange: (url: string) => void
   onError: (msg: string) => void
   onBusy: (busy: boolean) => void // true selama upload berjalan (tombol Posting dikunci)
+  children?: ReactNode // kolom tempel link: disembunyikan saat upload / pratinjau upload tampil
 }
 
 // Tombol "Foto / Video" + progres + pratinjau. Hasil upload = satu link yang dimasukkan ke onChange.
-export default function MediaPicker({ value, onChange, onError, onBusy }: Props) {
+export default function MediaPicker({ value, onChange, onError, onBusy, children }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [pct, setPct] = useState<number | null>(null) // null = tidak sedang upload
   const [uploaded, setUploaded] = useState('') // link hasil upload barusan (untuk pratinjau)
@@ -51,13 +53,14 @@ export default function MediaPicker({ value, onChange, onError, onBusy }: Props)
       {showPreview && (
         <div className="media-preview">
           {isVideoUrl(uploaded) ? (
-            <video src={uploaded} controls preload="metadata" playsInline />
+            <VideoPlayer key={uploaded} src={uploaded} className="w-[480px] max-w-full" />
           ) : (
             <img src={uploaded} alt="Pratinjau media" referrerPolicy="no-referrer" />
           )}
           <button type="button" className="media-btn" onClick={() => { setUploaded(''); onChange('') }}>Hapus media</button>
         </div>
       )}
+      {!busy && !showPreview && children}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import './style.css'
 import './theme.css'
+import './tailwind.css'
 import App from './App'
 import { configured } from './lib/supabase'
 

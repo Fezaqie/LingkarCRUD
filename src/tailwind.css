@@ -1,0 +1,4 @@
+/* Tailwind TANPA preflight (reset), jadi CSS lama tidak berubah.
+   Sengaja tanpa layer() supaya class Tailwind tidak kalah dari "* { margin: 0 }" di style.css. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css" source("./");

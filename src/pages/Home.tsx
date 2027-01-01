@@ -63,13 +63,15 @@ export default function Home() {
             maxLength={20000}
             onChange={(e) => setText(e.target.value)}
           />
-          <MediaPicker value={imageUrl} onChange={setImageUrl} onError={setErr} onBusy={setUploading} />
-          <input
-            type="url"
-            placeholder="Atau tempel link gambar / GIF / video (opsional)"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-          />
+          <MediaPicker value={imageUrl} onChange={setImageUrl} onError={setErr} onBusy={setUploading}>
+            <input
+              type="url"
+              className="justify-self-stretch"
+              placeholder="Atau tempel link gambar / GIF / video (opsional)"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+            />
+          </MediaPicker>
           <div className="row between">
             <span className="muted small">{text.length}/20000</span>
             <button className="btn" disabled={uploading || (!text.trim() && !imageUrl.trim())}>Posting</button>
