@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase, fetchFullContent, type PostRow } from '../lib/supabase'
 import { isHttpUrl, timeAgo } from '../lib/format'
+import { isVideoUrl } from '../lib/media'
+import '../upload.css'
 import Avatar from './Avatar'
 import CommentSection from './CommentSection'
 import ExpandableText from './ExpandableText'
@@ -104,7 +106,7 @@ export default function PostCard({ post, meId, onChanged, onError, onNeedLogin, 
       {editing ? (
         <>
           <textarea value={draft} maxLength={20000} onChange={(e) => setDraft(e.target.value)} />
-          <input type="url" placeholder="Link gambar / GIF (kosongkan untuk menghapus)" value={draftImg} onChange={(e) => setDraftImg(e.target.value)} />
+          <input type="url" placeholder="Link gambar / GIF / video (kosongkan untuk menghapus)" value={draftImg} onChange={(e) => setDraftImg(e.target.value)} />
           <div className="row">
             <button className="btn" onClick={save}>Simpan</button>
             <button className="btn ghost" onClick={() => { setEditing(false); setDraftImg(post.image_url ?? '') }}>Batal</button>
@@ -160,9 +162,11 @@ function PostImage({ url, who }: { url: string; who: string }) {
   if (failed)
     return (
       <p className="muted small">
-        Gambar tidak bisa dimuat. <a href={url} target="_blank" rel="noreferrer noopener">Buka link</a>
+        Media tidak bisa dimuat. <a href={url} target="_blank" rel="noreferrer noopener">Buka link</a>
       </p>
     )
+  if (isVideoUrl(url))
+    return <video className="post-video" src={url} controls preload="metadata" playsInline onError={() => setFailed(true)} />
   return (
     <img
       className="post-img"

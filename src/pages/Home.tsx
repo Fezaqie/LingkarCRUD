@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { supabase, POST_SELECT, type PostRow } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { isHttpUrl } from '../lib/format'
+import MediaPicker from '../components/MediaPicker'
 import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
 import { useMeta } from '../lib/useMeta'
@@ -15,6 +16,7 @@ export default function Home() {
   const [posts, setPosts] = useState<PostRow[]>([])
   const [text, setText] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  const [uploading, setUploading] = useState(false) // true selama foto/video sedang diunggah
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState('')
   const [prompt, setPrompt] = useState('') // isi = aksi yang ditolak ("menyukai postingan", dst). Kosong = jendela tertutup
@@ -38,6 +40,7 @@ export default function Home() {
   async function create(e: FormEvent) {
     e.preventDefault()
     const content = text.trim()
+    if (uploading) return
     const img = imageUrl.trim()
     if (!content && !img) return // harus ada teks ATAU gambar
     if (img && !isHttpUrl(img)) return setErr('Link gambar harus diawali http:// atau https://')
@@ -60,15 +63,16 @@ export default function Home() {
             maxLength={20000}
             onChange={(e) => setText(e.target.value)}
           />
+          <MediaPicker value={imageUrl} onChange={setImageUrl} onError={setErr} onBusy={setUploading} />
           <input
             type="url"
-            placeholder="Link gambar / GIF (opsional), contoh https://i.pinimg.com/...jpg"
+            placeholder="Atau tempel link gambar / GIF / video (opsional)"
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
           />
           <div className="row between">
             <span className="muted small">{text.length}/20000</span>
-            <button className="btn" disabled={!text.trim() && !imageUrl.trim()}>Posting</button>
+            <button className="btn" disabled={uploading || (!text.trim() && !imageUrl.trim())}>Posting</button>
           </div>
         </form>
       ) : (

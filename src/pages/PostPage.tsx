@@ -7,6 +7,7 @@ import PostCard from '../components/PostCard'
 import LoginPrompt from '../components/LoginPrompt'
 import { useMeta } from '../lib/useMeta'
 import { excerpt, DEFAULT_IMAGE } from '../lib/seo'
+import { isVideoUrl } from '../lib/media'
 
 // Halaman PUBLIK /post/:id = satu postingan saja, alamatnya bisa dibagikan
 export default function PostPage() {
@@ -39,7 +40,7 @@ export default function PostPage() {
           title: teks ? `${who} di Lingkar: ${excerpt(teks, 60)}` : `Postingan ${who} di Lingkar`,
           description: excerpt(teks, 155) || `Postingan dari @${post.profiles?.username ?? 'pengguna'} di Lingkar.`,
           path: `/post/${post.id}`,
-          image: post.image_url && /^https?:\/\//i.test(post.image_url) ? post.image_url : DEFAULT_IMAGE,
+          image: post.image_url && /^https?:\/\//i.test(post.image_url) && !isVideoUrl(post.image_url) ? post.image_url : DEFAULT_IMAGE,
           type: 'article',
         }
       : { title: status === 'missing' ? 'Tidak ditemukan — Lingkar' : 'Memuat… — Lingkar', path: `/post/${id}`, noindex: status === 'missing' },

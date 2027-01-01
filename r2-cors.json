@@ -1,0 +1,9 @@
+[
+  {
+    "AllowedOrigins": ["https://lingkar-sosmed.vercel.app"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]

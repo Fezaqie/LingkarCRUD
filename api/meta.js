@@ -13,7 +13,7 @@ async function postMeta(id) {
   const who = p.profiles?.full_name || p.profiles?.username || 'Pengguna'
   const text = p.content_preview || ''
   const url = `${SITE_URL}/post/${p.id}`
-  const image = isHttpUrl(p.image_url) ? p.image_url : null
+  const image = isHttpUrl(p.image_url) && !/\.(mp4|webm|mov|m4v)(?:[?#].*)?$/i.test(p.image_url) ? p.image_url : null // link video bukan gambar pratinjau
   return {
     title: text ? `${who} di Lingkar: ${excerpt(text, 60)}` : `Postingan ${who} di Lingkar`,
     description: excerpt(text, 155) || `Postingan dari @${p.profiles?.username ?? 'pengguna'} di Lingkar.`,
