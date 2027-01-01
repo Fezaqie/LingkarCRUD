@@ -22,8 +22,10 @@ const TYPES = {
 const SUPA_URL = () => (process.env.VITE_SUPABASE_URL || '').replace(/\/$/, '')
 const SUPA_KEY = () => process.env.VITE_SUPABASE_PUBLISHABLE_KEY || ''
 
-function r2Ready() {
-  return ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_URL'].every((k) => process.env[k])
+// nama env yang masih kosong di server (hanya NAMA yang ditampilkan, isinya tidak pernah)
+function missingEnv() {
+  return ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_URL', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']
+    .filter((k) => !String(process.env[k] || '').trim())
 }
 
 function makeClient() {
@@ -62,7 +64,8 @@ async function bannedUntil(token, uid) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'Gunakan POST.' })
-  if (!r2Ready() || !SUPA_URL() || !SUPA_KEY()) return res.status(500).json({ error: 'Upload belum dikonfigurasi di server.' })
+  const missing = missingEnv()
+  if (missing.length) return res.status(500).json({ error: `Upload belum dikonfigurasi di server. Env yang kosong: ${missing.join(', ')}.` })
 
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')
   if (!token) return res.status(401).json({ error: 'Masuk dulu untuk upload.' })
@@ -87,7 +90,8 @@ export default async function handler(req, res) {
     if (until) return res.status(403).json({ error: 'Akun kamu sedang diblokir, tidak bisa upload.' })
 
     // nama file dibuat SERVER, bukan dari nama asli file (cegah tabrakan nama & trik path)
-    const key = `media/${user.id}/${Date.now()}-${randomUUID()}.${rule.ext}`
+    const folder = type.startsWith('video/') ? 'video' : 'foto' // folder otomatis terbentuk di R2, tanpa spasi
+    const key = `${folder}/${user.id}/${Date.now()}-${randomUUID()}.${rule.ext}`
     const uploadUrl = await getSignedUrl(
       makeClient(),
       new PutObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key, ContentType: type, ContentLength: size }),
